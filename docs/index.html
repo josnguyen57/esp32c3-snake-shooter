@@ -12,7 +12,6 @@
       --border: #334155;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --accent: #22c55e;
       --warn-bg: #422006;
       --warn-border: #ca8a04;
     }
@@ -36,11 +35,25 @@
       padding: 20px;
       margin-bottom: 18px;
     }
-    .flash-box {
+    .preset-row {
       display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .preset-btn {
+      background: #0f172a;
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .preset-btn.active {
+      border-color: #22c55e;
+      outline: 2px solid #22c55e;
     }
     .warn {
       background: var(--warn-bg);
@@ -50,16 +63,8 @@
       font-size: 14px;
       margin-top: 12px;
     }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 14px;
-    }
-    th, td {
-      text-align: left;
-      padding: 10px 8px;
-      border-bottom: 1px solid var(--border);
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
     th { color: var(--muted); font-weight: 600; }
     code {
       background: #0f172a;
@@ -68,11 +73,7 @@
       font-family: ui-monospace, monospace;
       color: #38bdf8;
     }
-    a.buy-link {
-      color: #4ade80;
-      text-decoration: none;
-      font-weight: 600;
-    }
+    a.buy-link { color: #4ade80; text-decoration: none; font-weight: 600; }
     a.buy-link:hover { text-decoration: underline; }
     .badge {
       display: inline-block;
@@ -91,129 +92,80 @@
 <body>
   <div class="container">
     <h1>ESP32-C3 Snake Shooter 3 Màu</h1>
-    <p class="subtitle">Cắm board qua cáp USB dữ liệu trên Chrome / Edge máy tính và bấm nút Nạp bên dưới.</p>
+    <p class="subtitle">Chọn số bóng LED, cắm board qua cáp USB dữ liệu trên Chrome / Edge máy tính và bấm Nạp.</p>
 
-    <!-- 1. NẠP FIRMWARE -->
     <div class="card">
-      <h2>1. Nạp firmware trực tiếp</h2>
-      <div class="flash-box">
-        <esp-web-install-button manifest="./manifest.json">
-          <button slot="activate" style="
-            background:#22c55e;color:#052e16;border:none;border-radius:8px;
-            padding:12px 22px;font-size:16px;font-weight:700;cursor:pointer;">
-            Nạp Game Vào ESP32-C3
-          </button>
-          <span slot="unsupported">Trình duyệt này chưa hỗ trợ Web Serial. Vui lòng mở bằng Chrome hoặc Edge trên máy tính.</span>
-        </esp-web-install-button>
+      <h2>1. Chọn cấu hình &amp; nạp firmware</h2>
+      <div class="preset-row">
+        <button type="button" class="preset-btn" onclick="setPreset('./manifest-60.json', this)">60 LED (sáng 120)</button>
+        <button type="button" class="preset-btn active" onclick="setPreset('./manifest-120.json', this)">120 LED (sáng 100)</button>
+        <button type="button" class="preset-btn" onclick="setPreset('./manifest-240.json', this)">240 LED (sáng 65)</button>
       </div>
+      <esp-web-install-button id="flashBtn" manifest="./manifest-120.json">
+        <button slot="activate" style="
+          background:#22c55e;color:#052e16;border:none;border-radius:8px;
+          padding:12px 22px;font-size:16px;font-weight:700;cursor:pointer;">
+          Nạp Game Vào ESP32-C3
+        </button>
+        <span slot="unsupported">Trình duyệt này chưa hỗ trợ Web Serial. Vui lòng mở bằng Chrome hoặc Edge trên máy tính.</span>
+      </esp-web-install-button>
       <div class="warn">
         <strong>Mẹo khi không nhận cổng / đứng ở Connecting:</strong> Giữ nút <b>BOOT</b> trên ESP32-C3, bấm <b>RESET</b>, thả <b>RESET</b> rồi thả <b>BOOT</b>, sau đó bấm Nạp lại.
       </div>
     </div>
 
-    <!-- 2. ĐẤU NỐI PHẦN CỨNG -->
     <div class="card">
       <h2>2. Hướng dẫn đấu nối mạch</h2>
       <p class="subtitle" style="margin-bottom:10px;">Nút nhấn dùng chế độ <code>INPUT_PULLUP</code> (1 chân vào GPIO, chân còn lại nối thẳng vào <code>GND</code>).</p>
       <table>
         <thead>
-          <tr>
-            <th>Linh kiện</th>
-            <th>Chân ESP32-C3</th>
-            <th>Ghi chú</th>
-          </tr>
+          <tr><th>Linh kiện</th><th>Chân ESP32-C3</th><th>Ghi chú</th></tr>
         </thead>
         <tbody>
-          <tr>
-            <td>Dây LED WS2812 (<code>DIN</code>)</td>
-            <td><code>GPIO 4</code></td>
-            <td>Nên nối qua điện trở 220Ω–470Ω</td>
-          </tr>
-          <tr>
-            <td>Nguồn LED (<code>5V</code> / <code>GND</code>)</td>
-            <td>Nguồn 5V ngoài + <code>GND</code> chung</td>
-            <td>Bắt buộc nối chung mass (GND) với ESP32-C3</td>
-          </tr>
-          <tr>
-            <td>Nút bắn <span class="badge b-green">Xanh lục</span></td>
-            <td><code>GPIO 5</code></td>
-            <td>Chân còn lại nối <code>GND</code></td>
-          </tr>
-          <tr>
-            <td>Nút bắn <span class="badge b-yellow">Vàng</span></td>
-            <td><code>GPIO 6</code></td>
-            <td>Chân còn lại nối <code>GND</code></td>
-          </tr>
-          <tr>
-            <td>Nút bắn <span class="badge b-red">Đỏ</span></td>
-            <td><code>GPIO 7</code></td>
-            <td>Chân còn lại nối <code>GND</code></td>
-          </tr>
+          <tr><td>Dây LED WS2812 (<code>DIN</code>)</td><td><code>GPIO 4</code></td><td>Nên nối qua điện trở 220Ω–470Ω</td></tr>
+          <tr><td>Nguồn LED (<code>5V</code> / <code>GND</code>)</td><td>Nguồn 5V ngoài + <code>GND</code> chung</td><td>Bắt buộc nối chung mass (GND) với ESP32-C3</td></tr>
+          <tr><td>Nút bắn <span class="badge b-green">Xanh lục</span></td><td><code>GPIO 5</code></td><td>Chân còn lại nối <code>GND</code></td></tr>
+          <tr><td>Nút bắn <span class="badge b-yellow">Vàng</span></td><td><code>GPIO 6</code></td><td>Chân còn lại nối <code>GND</code></td></tr>
+          <tr><td>Nút bắn <span class="badge b-red">Đỏ</span></td><td><code>GPIO 7</code></td><td>Chân còn lại nối <code>GND</code></td></tr>
         </tbody>
       </table>
       <div class="warn">
-        <strong>Lưu ý an toàn nguồn:</strong> Với dây 120 LED WS2812, không lấy nguồn 5V trực tiếp từ chân 5V của board khi cấp qua cổng USB máy tính. Dùng nguồn 5V ngoài (từ 3A–5A trở lên) và nối chung dây <code>GND</code>.
+        <strong>Lưu ý an toàn nguồn:</strong> Với dây 60–240 LED WS2812, không lấy nguồn 5V trực tiếp từ chân 5V của board khi cấp qua cổng USB máy tính. Dùng nguồn 5V ngoài đủ dòng và nối chung <code>GND</code>.
       </div>
     </div>
 
-    <!-- 3. LUẬT CHƠI -->
     <div class="card">
       <h2>3. Cách chơi nhanh</h2>
       <ol class="steps">
-        <li>Rắn xuất phát từ <code>LED 119</code> bò về đích <code>LED 0</code> (Level 1: 20 đốt, tốc độ 1s / 1 LED).</li>
+        <li>Rắn xuất phát từ cuối dải bò về đích <code>LED 0</code>.</li>
         <li>Bấm nút đúng màu đầu rắn để bắn đạn vệt 3 LED từ <code>LED 0</code> lên (hỗ trợ spam liên tục).</li>
         <li>Bắn hết rắn: chạy cầu vồng twinkle 3 giây rồi qua màn mới nhanh hơn.</li>
         <li>Rắn chạm <code>LED 0</code>: nháy đỏ cả dây; nhấn nút bất kỳ để chơi lại.</li>
       </ol>
     </div>
 
-    <!-- 4. MUA VẬT TƯ LINH KIỆN -->
     <div class="card">
       <h2>4. Danh sách mua vật tư linh kiện</h2>
-      <p class="subtitle" style="margin-bottom:10px;">Thay link trong thẻ <code>href="..."</code> của file <code>docs/index.html</code> sau khi chốt shop.</p>
       <table>
         <thead>
-          <tr>
-            <th>Vật tư</th>
-            <th>Thông số gợi ý</th>
-            <th>Số lượng</th>
-            <th>Link mua</th>
-          </tr>
+          <tr><th>Vật tư</th><th>Thông số gợi ý</th><th>Số lượng</th><th>Link mua</th></tr>
         </thead>
         <tbody>
-          <tr>
-            <td>Board ESP32-C3</td>
-            <td>ESP32-C3 SuperMini hoặc DevKitM-1</td>
-            <td>1</td>
-            <td><a class="buy-link" href="#update-link-esp32c3" target="_blank" rel="noopener">Cập nhật link sau</a></td>
-          </tr>
-          <tr>
-            <td>Dây LED WS2812B</td>
-            <td>5V, 120 LED (hoặc 2m loại 60 LED/m)</td>
-            <td>1 cuộn</td>
-            <td><a class="buy-link" href="#update-link-ws2812" target="_blank" rel="noopener">Cập nhật link sau</a></td>
-          </tr>
-          <tr>
-            <td>Nút nhấn (Xanh / Vàng / Đỏ)</td>
-            <td>Nút nhấn nhả 12mm / 16mm hoặc nút arcade</td>
-            <td>3</td>
-            <td><a class="buy-link" href="#update-link-buttons" target="_blank" rel="noopener">Cập nhật link sau</a></td>
-          </tr>
-          <tr>
-            <td>Nguồn tổ ong / Adapter 5V</td>
-            <td>5V – 5A (cho dây 120 LED ổn định)</td>
-            <td>1</td>
-            <td><a class="buy-link" href="#update-link-psu" target="_blank" rel="noopener">Cập nhật link sau</a></td>
-          </tr>
-          <tr>
-            <td>Điện trở 220Ω–470Ω &amp; dây nối</td>
-            <td>Bảo vệ chân tín hiệu DIN + đi dây nút</td>
-            <td>1 bộ</td>
-            <td><a class="buy-link" href="#update-link-wire" target="_blank" rel="noopener">Cập nhật link sau</a></td>
-          </tr>
+          <tr><td>Board ESP32-C3</td><td>ESP32-C3 SuperMini hoặc DevKitM-1</td><td>1</td><td><a class="buy-link" href="#update-link-esp32c3" target="_blank" rel="noopener">Cập nhật link sau</a></td></tr>
+          <tr><td>Dây LED WS2812B</td><td>5V, 60 / 120 / 240 LED</td><td>1 cuộn</td><td><a class="buy-link" href="#update-link-ws2812" target="_blank" rel="noopener">Cập nhật link sau</a></td></tr>
+          <tr><td>Nút nhấn (Xanh / Vàng / Đỏ)</td><td>Nút nhấn nhả 12mm / 16mm</td><td>3</td><td><a class="buy-link" href="#update-link-buttons" target="_blank" rel="noopener">Cập nhật link sau</a></td></tr>
+          <tr><td>Nguồn 5V ngoài</td><td>5V – 3A đến 10A tùy số LED</td><td>1</td><td><a class="buy-link" href="#update-link-psu" target="_blank" rel="noopener">Cập nhật link sau</a></td></tr>
+          <tr><td>Điện trở 220Ω–470Ω &amp; dây nối</td><td>Bảo vệ DIN + đi dây nút</td><td>1 bộ</td><td><a class="buy-link" href="#update-link-wire" target="_blank" rel="noopener">Cập nhật link sau</a></td></tr>
         </tbody>
       </table>
     </div>
   </div>
+  <script>
+    function setPreset(manifestPath, btn) {
+      document.getElementById('flashBtn').setAttribute('manifest', manifestPath);
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+  </script>
 </body>
 </html>
