@@ -58,6 +58,19 @@ unsigned long lastDebounceTime[3] = {0, 0, 0};
 const unsigned long DEBOUNCE_DELAY = 35;
 bool lastBtnState[3] = {HIGH, HIGH, HIGH};
 
+// Khai báo hàm trước để PlatformIO biên dịch đúng thứ tự
+void clearBullets();
+void startLevel(int lv);
+void handleButtons();
+bool anyButtonPressed();
+void fireBullet(uint8_t color);
+void updateBullets();
+void checkHit(uint8_t bulletColor);
+void updateSnake();
+void renderGame();
+void playRainbowTwinkleEffect(unsigned long durationMs);
+void playGameOverBlink();
+
 // ================= KHỞI TẠO =================
 void setup() {
   Serial.begin(115200);
@@ -114,17 +127,12 @@ void clearBullets() {
 void startLevel(int lv) {
   level = lv;
 
-  // LV1 = 20 đốt, mỗi màn tăng 2 đốt (giới hạn tối đa để còn khoảng trống bắn)
   int maxAllowedLen = max(1, (NUM_LEDS * 2) / 3);
   snakeLen = min(20 + (level - 1) * 2, maxAllowedLen);
 
-  // Đầu rắn xuất phát ở cuối dải (LED 119), thân trải về phía sau (119 + i)
   headPos = NUM_LEDS - 1;
-
-  // Tốc độ tăng chậm: LV1 = 1000ms, mỗi màn nhanh hơn 80ms (tối thiểu 200ms)
   moveInterval = max(200, 1000 - (level - 1) * 80);
 
-  // Sinh màu ngẫu nhiên: xen kẽ (1 đốt) hoặc cụm liên tục (2-4 đốt cùng màu)
   int i = 0;
   uint8_t prevColor = 0;
   while (i < snakeLen) {
@@ -179,7 +187,7 @@ void fireBullet(uint8_t color) {
   for (int i = 0; i < MAX_BULLETS; i++) {
     if (!bullets[i].active) {
       bullets[i].active = true;
-      bullets[i].pos = 0; // Đạn bắn từ LED đầu tiên (index 0)
+      bullets[i].pos = 0;
       bullets[i].color = color;
       bullets[i].lastStep = now;
       lastFireTime = now;
