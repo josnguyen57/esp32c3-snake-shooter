@@ -91,7 +91,7 @@
 </head>
 <body>
   <div class="container">
-    <h1>ESP32-C3 Snake Shooter 3 Màu by Hoàng Đây!</h1>
+    <h1>ESP32-C3 Snake Shooter 3 Màu</h1>
     <p class="subtitle">Chọn số bóng LED, cắm board qua cáp USB dữ liệu trên Chrome / Edge máy tính và bấm Nạp.</p>
 
     <div class="card">
@@ -154,4 +154,16 @@
           <tr><td>Board ESP32-C3</td><td>ESP32-C3 SuperMini hoặc DevKitM-1</td><td>1</td><td><a class="buy-link" href="https://s.shopee.vn/1qem7FOc1K" target="_blank" rel="noopener">Mở Shopee</a></td></tr>
           <tr><td>Dây LED WS2812B</td><td>5V, 60 / 120 / 240 LED</td><td>1 cuộn</td><td><a class="buy-link" href="https://s.shopee.vn/3Vn08KSGn7" target="_blank" rel="noopener">Mở Shopee</a></td></tr>
           <tr><td>Nút nhấn (Xanh / Vàng / Đỏ)</td><td>Nút nhấn nhả 12mm / 16mm</td><td>3</td><td><a class="buy-link" href="https://s.shopee.vn/50bnt8FTiB" target="_blank" rel="noopener">Mở Shopee</a></td></tr>
-          <tr><td>Nguồn 5V ngoài</td><td>5
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <script>
+    function setPreset(manifestPath, btn) {
+      document.getElementById('flashBtn').setAttribute('manifest', manifestPath);
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+  </script>
+</body>
+</html>
