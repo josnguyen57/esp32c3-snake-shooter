@@ -1,4 +1,6 @@
+#include <Arduino.h>
 #include <FastLED.h>
+#include <esp_random.h>
 
 // ================= CẤU HÌNH PHẦN CỨNG =================
 #define LED_PIN     4       // Chân dữ liệu LED WS2812
