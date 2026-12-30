@@ -1,4 +1,4 @@
-name: Build ESP32-C3 Firmware & Update Web
+name: Build ESP32-C3 Firmware Presets & Update Web
 
 on:
   push:
@@ -15,6 +15,20 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - leds: 60
+            brightness: 120
+            file: snake_shooter_3color_60leds_merged.bin
+          - leds: 120
+            brightness: 100
+            file: snake_shooter_3color_120leds_merged.bin
+          - leds: 240
+            brightness: 65
+            file: snake_shooter_3color_240leds_merged.bin
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -27,23 +41,25 @@ jobs:
       - name: Install PlatformIO & esptool
         run: pip install -U platformio esptool
 
-      - name: Build firmware
+      - name: Build firmware (${{ matrix.leds }} LEDs)
+        env:
+          PLATFORMIO_BUILD_FLAGS: >-
+            -DARDUINO_USB_MODE=1
+            -DARDUINO_USB_CDC_ON_BOOT=1
+            -DOPT_NUM_LEDS=${{ matrix.leds }}
+            -DOPT_BRIGHTNESS=${{ matrix.brightness }}
         run: pio run -e esp32-c3-devkitm-1
 
-      - name: Merge firmware into single .bin for Web Flasher
+      - name: Merge firmware into single .bin
         run: |
           set -euo pipefail
           BUILD_DIR=".pio/build/esp32-c3-devkitm-1"
           BOOT_APP0=$(find "$HOME/.platformio" -name "boot_app0.bin" 2>/dev/null | head -n 1)
+          test -n "$BOOT_APP0"
 
-          if [ -z "$BOOT_APP0" ]; then
-            echo "Không tìm thấy boot_app0.bin trong $HOME/.platformio"
-            exit 1
-          fi
-
-          mkdir -p docs/firmware
+          mkdir -p out
           python3 -m esptool --chip esp32c3 merge_bin \
-            -o docs/firmware/snake_shooter_3color_merged.bin \
+            -o "out/${{ matrix.file }}" \
             --flash_mode dio \
             --flash_freq 80m \
             --flash_size 4MB \
@@ -52,14 +68,38 @@ jobs:
             0xe000 "$BOOT_APP0" \
             0x10000 "$BUILD_DIR/firmware.bin"
 
-      - name: Commit merged .bin back to docs/firmware
+      - name: Upload merged .bin artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: merged-bin-${{ matrix.leds }}-leds
+          path: out/${{ matrix.file }}
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download all preset binaries
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts_in
+          merge-multiple: true
+
+      - name: Copy binaries into docs/firmware
+        run: |
+          mkdir -p docs/firmware
+          cp -f artifacts_in/*.bin docs/firmware/
+
+      - name: Commit 3 merged binaries to docs/firmware
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/firmware/snake_shooter_3color_merged.bin
+          git add docs/firmware/*.bin
           if git diff --cached --quiet; then
             echo "Firmware unchanged."
           else
-            git commit -m "chore: auto-update merged firmware binary [skip ci]"
+            git commit -m "chore: update 60/120/240 LED merged binaries [skip ci]"
             git push
           fi
