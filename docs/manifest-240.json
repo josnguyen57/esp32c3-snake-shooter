@@ -1,0 +1,13 @@
+{
+  "name": "ESP32-C3 Snake Shooter (240 LED)",
+  "version": "1.0.0",
+  "home_assistant_domain": "",
+  "builds": [
+    {
+      "chipFamily": "ESP32-C3",
+      "parts": [
+        { "path": "./firmware/snake_shooter_3color_240leds_merged.bin", "offset": 0 }
+      ]
+    }
+  ]
+}
