@@ -1,0 +1,58 @@
+name: Build ESP32-C3 Firmware & Update Web
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'src/**'
+      - 'platformio.ini'
+      - '.github/workflows/build-and-deploy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install PlatformIO
+        run: pip install -U platformio
+
+      - name: Build firmware
+        run: pio run
+
+      - name: Merge firmware into single .bin for Web Flasher
+        run: |
+          BUILD_DIR=".pio/build/esp32-c3-devkitm-1"
+          BOOT_APP0=$(find /root/.platformio -name "boot_app0.bin" | head -n 1)
+          mkdir -p docs/firmware
+          esptool.py --chip esp32c3 merge_bin \
+            -o docs/firmware/snake_shooter_3color_merged.bin \
+            --flash_mode dio \
+            --flash_freq 80m \
+            --flash_size 4MB \
+            0x0 "$BUILD_DIR/bootloader.bin" \
+            0x8000 "$BUILD_DIR/partitions.bin" \
+            0xe000 "$BOOT_APP0" \
+            0x10000 "$BUILD_DIR/firmware.bin"
+
+      - name: Commit merged .bin back to docs/firmware
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/firmware/snake_shooter_3color_merged.bin
+          if git diff --cached --quiet; then
+            echo "Firmware unchanged."
+          else
+            git commit -m "chore: auto-update merged firmware binary [skip ci]"
+            git push
+          fi
