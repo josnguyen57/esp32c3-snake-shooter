@@ -4,8 +4,17 @@
 
 // ================= CẤU HÌNH PHẦN CỨNG =================
 #define LED_PIN     4       // Chân dữ liệu LED WS2812
-#define NUM_LEDS    120     // Tổng số bóng LED trên dây (0 -> 119)
-#define BRIGHTNESS  100     // Độ sáng (0-255)
+
+#ifndef OPT_NUM_LEDS
+#define OPT_NUM_LEDS 120
+#endif
+
+#ifndef OPT_BRIGHTNESS
+#define OPT_BRIGHTNESS 100
+#endif
+
+#define NUM_LEDS    OPT_NUM_LEDS
+#define BRIGHTNESS  OPT_BRIGHTNESS
 
 #define BTN_GREEN   5       // Nút bắn màu Xanh lục
 #define BTN_YELLOW  6       // Nút bắn màu Vàng
@@ -58,7 +67,7 @@ unsigned long lastDebounceTime[3] = {0, 0, 0};
 const unsigned long DEBOUNCE_DELAY = 35;
 bool lastBtnState[3] = {HIGH, HIGH, HIGH};
 
-// Khai báo hàm trước để PlatformIO biên dịch đúng thứ tự
+// Forward declarations cho PlatformIO (.cpp)
 void clearBullets();
 void startLevel(int lv);
 void handleButtons();
